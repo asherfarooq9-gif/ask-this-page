@@ -1,13 +1,23 @@
 import { product } from '@/lib/product';
 
+// A cutaway: it shows the double wall that keeps the drink cold.
 export function BottleArt() {
   return (
-    <svg viewBox="0 0 120 300" role="img" aria-label={`${product.name} water bottle`} className="h-64 w-auto sm:h-80">
-      <rect x="42" y="8" width="36" height="34" rx="7" fill="#0f172a" />
-      <rect x="47" y="40" width="26" height="18" fill="#94a3b8" />
-      <path d="M47 56C47 72 22 76 22 104V270q0 22 22 22h32q22 0 22-22V104C98 76 73 72 73 56Z" fill="#0369a1" />
-      <path d="M34 108v160" stroke="#7dd3fc" strokeWidth="7" strokeLinecap="round" opacity=".6" />
-      <path d="M40 176q10-10 20 0t20 0" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" />
+    <svg viewBox="0 0 120 300" role="img" aria-label={`${product.name} water bottle`} className="h-52 w-auto sm:h-72 lg:h-96">
+      <rect x="40" y="4" width="40" height="36" rx="9" fill="#c5dede" />
+      <path d="M50 12v20M60 12v20M70 12v20" stroke="#0b3c49" strokeWidth="2" opacity=".35" />
+      <rect x="46" y="40" width="28" height="16" fill="#8fb4b8" />
+      {/* Outer wall, vacuum gap, inner wall */}
+      <path d="M46 55C46 74 14 78 14 108V270q0 26 26 26h40q26 0 26-26V108C106 78 74 74 74 55Z" fill="#e7f2f2" />
+      <path d="M50 57C50 79 21 84 21 110V269q0 20 20 20h38q20 0 20-20V110C99 84 70 79 70 57Z" fill="#072a33" />
+      <path d="M53 58C53 83 27 89 27 112V268q0 15 15 15h36q15 0 15-15V112C93 89 67 83 67 58Z" fill="#e7f2f2" />
+      {/* Cold water and ice */}
+      <path d="M29 138q15-9 31 0t31 0V268q0 13-13 13H42q-13 0-13-13Z" fill="#1c93a0" />
+      <g fill="#fff" opacity=".75">
+        <rect x="40" y="148" width="22" height="22" rx="5" transform="rotate(-14 51 159)" />
+        <rect x="60" y="178" width="20" height="20" rx="5" transform="rotate(19 70 188)" />
+        <rect x="38" y="210" width="18" height="18" rx="4" transform="rotate(8 47 219)" />
+      </g>
     </svg>
   );
 }

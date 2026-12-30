@@ -52,11 +52,11 @@ export function AskChat() {
   };
 
   return (
-    <section aria-label="Ask about this page" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+    <section aria-label="Ask about this page" className="rounded-3xl bg-ice p-5 sm:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold">Ask about this page</h2>
+        <h2 className="font-display text-2xl font-bold text-deep">Ask about this page</h2>
         {state.status === 'connected' && (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted">
             Answered by your {state.providerName}.{' '}
             <button
               type="button"
@@ -67,7 +67,7 @@ export function AskChat() {
             </button>
           </p>
         )}
-        {free?.left ? <p className="text-sm text-slate-500">Free answers left: {free.left}</p> : null}
+        {free?.left ? <p className="text-sm text-muted">Free answers left: {free.left}</p> : null}
       </div>
 
       {/* Announces each answer once. A live list would read every streamed piece. */}
@@ -78,16 +78,16 @@ export function AskChat() {
           const last = index === turns.length - 1;
           return (
             <li key={index} className="space-y-2">
-              <p className="ml-auto w-fit max-w-[85%] rounded-2xl bg-sky-700 px-4 py-2 text-white">
+              <p className="ml-auto w-fit max-w-[85%] rounded-2xl bg-deep px-4 py-2 text-white">
                 <span className="sr-only">You asked: </span>
                 {turn.question}
               </p>
               {(turn.answer || (busy && last)) && (
-                <p className="w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-2xl bg-slate-100 px-4 py-2">
+                <p className="w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-2xl bg-white px-4 py-2">
                   {turn.answer || 'Thinking…'}
                 </p>
               )}
-              {turn.stopped && <p className="text-sm text-slate-500">Stopped.</p>}
+              {turn.stopped && <p className="text-sm text-muted">Stopped.</p>}
               {turn.failed && last && !busy && answering && (
                 <button type="button" className="py-1 text-sm underline" onClick={() => retry(turn.question)}>
                   Try again
@@ -107,7 +107,7 @@ export function AskChat() {
               <button
                 key={question}
                 type="button"
-                className="rounded-full border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50"
+                className="rounded-full border border-water/40 bg-white px-4 py-2 text-sm text-deep transition-colors hover:border-water"
                 onClick={() => ask(question)}
               >
                 {question}
@@ -123,25 +123,25 @@ export function AskChat() {
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               // 16px text stops iOS zooming on focus.
-              className="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-2 text-base"
+              className="min-w-0 flex-1 rounded-full border border-water/40 bg-white px-5 py-3 text-base placeholder:text-muted"
             />
             {/* Keys keep two separate buttons. Reusing one lets a Stop click submit the draft. */}
             {busy ? (
-              <button key="stop" type="button" onClick={stopAnswer} className="rounded-xl border border-slate-300 px-4 py-2">Stop</button>
+              <button key="stop" type="button" onClick={stopAnswer} className="rounded-full border border-deep bg-white px-5 py-3">Stop</button>
             ) : (
-              <button key="ask" type="submit" disabled={!draft.trim()} className="rounded-xl bg-slate-900 px-4 py-2 text-white disabled:opacity-40">
+              <button key="ask" type="submit" disabled={!draft.trim()} className="rounded-full bg-deep px-6 py-3 font-semibold text-white disabled:opacity-50">
                 Ask
               </button>
             )}
           </form>
           {turns.length > 0 && !busy && (
-            <button type="button" onClick={reset} className="mt-2 py-1 text-sm text-slate-500 underline">New chat</button>
+            <button type="button" onClick={reset} className="mt-2 py-1 text-sm text-muted underline">New chat</button>
           )}
         </>
       ) : (
         <ConnectCard />
       )}
-      <p className="mt-3 text-xs text-slate-500">AI can make mistakes. Check the specs above.</p>
+      <p className="mt-3 text-xs text-muted">AI can make mistakes. Check the specifications below.</p>
     </section>
   );
 }

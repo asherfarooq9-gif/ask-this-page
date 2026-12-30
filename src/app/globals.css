@@ -1,5 +1,23 @@
 @import "tailwindcss";
 
+/* A cold bottle: deep petrol water, pale ice, and one warm color for hot drinks. */
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), sans-serif;
+  --color-ink: #12262b;
+  --color-muted: #48646b;
+  --color-deep: #0b3c49;
+  --color-water: #0e6f79;
+  --color-ice: #e7f2f2;
+  --color-frost: #c5dede;
+  --color-ember: #ff9a6b;
+}
+
 :root {
   color-scheme: light;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-water);
+  outline-offset: 2px;
 }
