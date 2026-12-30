@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ask about this page
 
-## Getting Started
+A water bottle product page with an AI chat. Answers run on **the visitor's own AI account** through [AI Connect](https://github.com/tensorpass/aiconnect). The site holds no AI key and pays for no answer.
 
-First, run the development server:
+## What it does
+
+- Shows a demo product, the Ripple 750.
+- Answers questions from the page's facts.
+- Streams answers, with Stop, retry and New chat.
+- Explains how to connect, if nothing is connected.
+- Works on phone and desktop.
+
+## Screenshots
+
+![Chat before any wallet is connected](docs/no-wallet.png)
+
+_Placeholder: a connected chat in Chrome with AI Wallet (`docs/connected.png`)._
+
+## How it uses AI Connect
+
+Packages: `@tensorpass/aiconnect` and `@tensorpass/aiconnect-react`, version 0.1.30.
+
+| Piece | Job |
+| --- | --- |
+| `new AiConnect()` | Finds the wallet, holds connection state |
+| `AiConnectProvider` | Shares that state with React |
+| `useAiChat` | Conversation, streaming, guards |
+| `useAiConnect` | Reads state: none, approval needed, connected |
+| `ConnectButton` | Opens the SDK's connect window |
+| `finishSignIn` | Closes the sign-in popup |
+
+**Why `useAiChat`, not a ready-made module:** `AiChatInline` or `AiChatPopup` need less code. The hook lets me design the Tailwind UI and the no-wallet message myself.
+
+**Why no `AiConnect.fetch`:** it suits apps already using an AI SDK. This app had none.
+
+**Why no MCP server:** nine facts fit in the system prompt. A large catalog would need MCP tools.
+
+The prompt is sent from the browser, so it holds public facts only.
+
+## Run it
+
+Needs Node.js 20.9 or later.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. To answer, use [AI Wallet](https://chromewebstore.google.com/detail/ai-wallet/gkmgamdkmlidbjfmheeghkcjdofdafge) or sign in with OpenRouter.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Optional site key (free answers, TensorPass sign-in):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npx @tensorpass/aiconnect site-key your-domain.example
+cp .env.example .env.local   # then paste the key
+```
 
-## Learn More
+## Testing status
 
-To learn more about Next.js, take a look at the following resources:
+- Type check, lint and build pass.
+- Browser-tested with a **fake** `window.aiwallet`.
+- Not yet tested with the real extension.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## What I learned
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Visitor-paid AI needs no server route.
+- The wallet exists only in the browser.
+- "No wallet" and "not approved" differ.
+- Anything in a browser prompt is public.
+- The SDK adds its own rules to prompts.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built with help from Claude. SDK notes: [FINDINGS.md](FINDINGS.md).
