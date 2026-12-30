@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useAiChat, useAiConnect } from '@tensorpass/aiconnect-react';
 import { product, suggestions, systemPrompt } from '@/lib/product';
@@ -16,11 +16,15 @@ export function AskChat() {
     guards: { scope: `the ${product.name} water bottle`, maxInputLength: MAX_QUESTION },
   });
   const [draft, setDraft] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const lastTurn = turns.at(-1);
 
   const ask = (question: string) => {
     if (!question.trim() || busy || !answering) return;
     setDraft('');
     void send(question.trim());
+    // The clicked button is about to disappear, so keep keyboard users in the form.
+    inputRef.current?.focus();
   };
 
   const submit = (event: FormEvent) => {
@@ -31,6 +35,12 @@ export function AskChat() {
   const retry = (question: string) => {
     dropFailedTurn();
     void send(question);
+    inputRef.current?.focus();
+  };
+
+  const stopAnswer = () => {
+    stop();
+    inputRef.current?.focus();
   };
 
   return (
@@ -43,8 +53,8 @@ export function AskChat() {
             <button
               type="button"
               className="underline"
-              // Web sign-ins sign out. Wallet connections disconnect.
-              onClick={() => void (state.account ? client.signOut() : client.disconnect())}
+              // Also signs out of a web account, such as OpenRouter.
+              onClick={() => void client.disconnect()}
             >
               Disconnect
             </button>
@@ -53,12 +63,18 @@ export function AskChat() {
         {free?.left ? <p className="text-sm text-slate-500">Free answers left: {free.left}</p> : null}
       </div>
 
-      <ol aria-live="polite" className="mt-4 space-y-4">
+      {/* Announces each answer once. A live list would read every streamed piece. */}
+      <p role="status" className="sr-only">{busy ? 'Writing an answer' : lastTurn?.answer}</p>
+
+      <ol className="mt-4 space-y-4">
         {turns.map((turn, index) => {
           const last = index === turns.length - 1;
           return (
             <li key={index} className="space-y-2">
-              <p className="ml-auto w-fit max-w-[85%] rounded-2xl bg-sky-700 px-4 py-2 text-white">{turn.question}</p>
+              <p className="ml-auto w-fit max-w-[85%] rounded-2xl bg-sky-700 px-4 py-2 text-white">
+                <span className="sr-only">You asked: </span>
+                {turn.question}
+              </p>
               {(turn.answer || (busy && last)) && (
                 <p className="w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-2xl bg-slate-100 px-4 py-2">
                   {turn.answer || 'Thinking…'}
@@ -66,7 +82,7 @@ export function AskChat() {
               )}
               {turn.stopped && <p className="text-sm text-slate-500">Stopped.</p>}
               {turn.failed && last && !busy && answering && (
-                <button type="button" className="text-sm underline" onClick={() => retry(turn.question)}>
+                <button type="button" className="py-1 text-sm underline" onClick={() => retry(turn.question)}>
                   Try again
                 </button>
               )}
@@ -93,6 +109,7 @@ export function AskChat() {
           </div>
           <form onSubmit={submit} className="mt-3 flex gap-2">
             <input
+              ref={inputRef}
               aria-label="Your question"
               placeholder="Ask a question"
               maxLength={MAX_QUESTION}
@@ -101,16 +118,17 @@ export function AskChat() {
               // 16px text stops iOS zooming on focus.
               className="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-2 text-base"
             />
+            {/* Keys keep two separate buttons. Reusing one lets a Stop click submit the draft. */}
             {busy ? (
-              <button type="button" onClick={stop} className="rounded-xl border border-slate-300 px-4 py-2">Stop</button>
+              <button key="stop" type="button" onClick={stopAnswer} className="rounded-xl border border-slate-300 px-4 py-2">Stop</button>
             ) : (
-              <button type="submit" disabled={!draft.trim()} className="rounded-xl bg-slate-900 px-4 py-2 text-white disabled:opacity-40">
+              <button key="ask" type="submit" disabled={!draft.trim()} className="rounded-xl bg-slate-900 px-4 py-2 text-white disabled:opacity-40">
                 Ask
               </button>
             )}
           </form>
           {turns.length > 0 && !busy && (
-            <button type="button" onClick={reset} className="mt-2 text-sm text-slate-500 underline">New chat</button>
+            <button type="button" onClick={reset} className="mt-2 py-1 text-sm text-slate-500 underline">New chat</button>
           )}
         </>
       ) : (
