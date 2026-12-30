@@ -5,6 +5,13 @@ import { ANSWER, chatSection, installFakeWallet } from './fakeWallet';
 
 const angle = async (page: Page) => Number(await page.getByRole('slider').getAttribute('aria-valuenow'));
 
+// Opens the page and gives the angle the bottle rests at, once it is drawn.
+async function openBottle(page: Page) {
+  await page.goto('/');
+  await expect.poll(() => angle(page)).not.toBe(0);
+  return angle(page);
+}
+
 async function middleOfBottle(page: Page) {
   const box = await page.getByRole('slider').boundingBox();
   if (!box) throw new Error('No bottle');
@@ -12,9 +19,8 @@ async function middleOfBottle(page: Page) {
 }
 
 test('turns with a mouse drag, and rests where a held pointer leaves it', async ({ page }) => {
-  await page.goto('/');
+  const before = await openBottle(page);
   const { x, y } = await middleOfBottle(page);
-  const before = await angle(page);
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 90, y, { steps: 5 });
@@ -31,8 +37,7 @@ test('turns with a mouse drag, and rests where a held pointer leaves it', async 
 });
 
 test('turns with the arrow keys', async ({ page }) => {
-  await page.goto('/');
-  const before = await angle(page);
+  const before = await openBottle(page);
   await page.getByRole('slider').press('ArrowRight');
   await expect.poll(() => angle(page)).toBe((before + 15) % 360);
 });
@@ -61,16 +66,14 @@ test.describe('with a finger', () => {
   }
 
   test('a sideways swipe turns the bottle', async ({ page }) => {
-    await page.goto('/');
-    const before = await angle(page);
+    const before = await openBottle(page);
     await swipe(page, 90, 0);
     await expect.poll(() => angle(page)).not.toBe(before);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 
   test('an upward swipe still scrolls the page', async ({ page }) => {
-    await page.goto('/');
-    const before = await angle(page);
+    const before = await openBottle(page);
     await swipe(page, 0, -160);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50);
     expect(await angle(page)).toBe(before);
@@ -102,6 +105,7 @@ test('chat works when the 3D code never arrives', async ({ page }) => {
   await expect(chatSection(page).locator('ol').getByText(ANSWER)).toBeVisible();
   await expect(page.getByRole('img', { name: 'Ripple 750 water bottle, inside' })).toBeVisible();
   expect(blocked).toBeGreaterThan(0);
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
 });
 
 test('the live bottle is accessible in both views', async ({ page }) => {

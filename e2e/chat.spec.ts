@@ -197,6 +197,7 @@ for (const [name, kept] of [
     });
     await page.goto('/');
     await expect(chatSection(page).getByText('Free answers left: 0')).toBeVisible();
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
   });
 }
 
