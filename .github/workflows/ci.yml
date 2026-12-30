@@ -19,5 +19,6 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      # The runner already has the browser libraries. --with-deps only adds fonts, from a slow mirror.
+      - run: npx playwright install chromium
       - run: npm run test:e2e
