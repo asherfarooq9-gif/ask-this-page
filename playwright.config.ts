@@ -15,6 +15,9 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { viewport: { width: 1200, height: 900 } } },
     { name: 'mobile', use: { viewport: { width: 375, height: 800 } } },
+    // WebKit is Safari's engine. GitHub runs these two: npm run test:webkit.
+    { name: 'safari', use: { ...devices['Desktop Safari'], viewport: { width: 1200, height: 900 } } },
+    { name: 'iphone', use: devices['iPhone 14'] },
   ],
   webServer: {
     command: `npm start -- -p ${PORT}`,

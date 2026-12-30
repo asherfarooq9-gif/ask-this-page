@@ -7,7 +7,7 @@ import {
 import type { FakeWalletOptions } from './fakeWallet';
 
 // The 3D bottle has its own tests, and drawing it without a graphics chip is slow.
-test.use({ launchOptions: { args: ['--disable-3d-apis'] } });
+test.use({ launchOptions: ({ browserName }, provide) => provide(browserName === 'chromium' ? { args: ['--disable-3d-apis'] } : {}) });
 
 const SUGGESTION = 'Will ice last all day?';
 

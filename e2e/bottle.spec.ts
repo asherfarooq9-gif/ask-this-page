@@ -54,6 +54,7 @@ test('Inside turns the open side to the front', async ({ page }) => {
 
 test.describe('with a finger', () => {
   test.use({ hasTouch: true });
+  test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium lets a test send real touches');
 
   async function swipe(page: Page, dx: number, dy: number) {
     const { x, y } = await middleOfBottle(page);

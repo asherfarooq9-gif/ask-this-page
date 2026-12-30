@@ -75,6 +75,7 @@ NEXT_PUBLIC_TENSORPASS_SITE_KEY= npm run build && npm run test:e2e
 
 - GitHub runs lint, types, build and browser tests on every push to `main` and every pull request.
 - Browser tests use a **fake** `window.aiwallet`, on desktop and phone sizes.
+- The same tests run in WebKit, Safari's engine. Real Safari and finger swipes there need a hand check.
 - Not yet tested with the real extension.
 
 ## What I learned
