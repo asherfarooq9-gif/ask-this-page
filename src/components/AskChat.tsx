@@ -43,6 +43,14 @@ export function AskChat() {
     inputRef.current?.focus();
   };
 
+  // The next person at this screen must not see the chat.
+  const disconnect = () => {
+    reset();
+    setDraft('');
+    // Also signs out of a web account, such as OpenRouter.
+    void client.disconnect();
+  };
+
   return (
     <section aria-label="Ask about this page" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -53,8 +61,7 @@ export function AskChat() {
             <button
               type="button"
               className="underline"
-              // Also signs out of a web account, such as OpenRouter.
-              onClick={() => void client.disconnect()}
+              onClick={disconnect}
             >
               Disconnect
             </button>

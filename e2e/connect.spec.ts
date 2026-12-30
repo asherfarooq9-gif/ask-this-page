@@ -56,19 +56,36 @@ test('wallet arriving late connects without reload', async ({ page }) => {
   await expect(chatSection(page).getByText(CONNECTED)).toBeVisible();
 });
 
-test('disconnect brings the connect card back and forgets the saved chat', async ({ page }) => {
+test('disconnect clears the answers and the draft', async ({ page }) => {
   await installFakeWallet(page);
   await page.goto('/');
   const chat = chatSection(page);
+  const answer = chat.locator('ol').getByText(ANSWER);
   await chat.getByRole('button', { name: 'Will ice last all day?' }).click();
-  await expect(chat.locator('ol').getByText(ANSWER)).toBeVisible();
+  await expect(answer).toBeVisible();
+  await chat.getByLabel('Your question').fill('private draft');
   await chat.getByRole('button', { name: 'Disconnect' }).click();
   await expect(chat.getByText('AI Wallet found')).toBeVisible();
+  await expect(chat.locator('ol').getByRole('listitem')).toHaveCount(0);
+  await expect(chat.getByRole('status')).toHaveText('');
 
-  // The SDK leaves the answers on screen but drops its saved copy, so a reload starts empty.
+  // Nothing returns for the next person, with or without a reload.
+  await connectFromSdkWindow(page);
+  await expect(chat.getByLabel('Your question')).toHaveValue('');
   await page.reload();
   await expect(chat.getByText(CONNECTED)).toBeVisible();
-  await expect(chat.locator('ol').getByText(ANSWER)).toHaveCount(0);
+  await expect(answer).toHaveCount(0);
+});
+
+test('disconnect during an answer clears it too', async ({ page }) => {
+  await installFakeWallet(page, { holdAnswer: true });
+  await page.goto('/');
+  const chat = chatSection(page);
+  await chat.getByRole('button', { name: 'Will ice last all day?' }).click();
+  await expect(chat.locator('ol').getByText('Partial')).toBeVisible();
+  await chat.getByRole('button', { name: 'Disconnect' }).click();
+  await expect(chat.getByText('AI Wallet found')).toBeVisible();
+  await expect(chat.locator('ol').getByRole('listitem')).toHaveCount(0);
 });
 
 test('page does not scroll sideways', async ({ page }) => {
