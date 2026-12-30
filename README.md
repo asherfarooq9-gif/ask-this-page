@@ -41,7 +41,7 @@ The prompt is sent from the browser, so it holds public facts only.
 
 ## Run it
 
-Needs Node.js 20.9 or later.
+Needs Node.js 20.9 or later. Lint and tests need 22.13 or later.
 
 ```bash
 npm install
@@ -61,7 +61,8 @@ Run the browser tests:
 
 ```bash
 npx playwright install chromium   # first time only
-npm run build && npm run test:e2e
+# The empty key keeps a key in .env.local out of the test build.
+NEXT_PUBLIC_TENSORPASS_SITE_KEY= npm run build && npm run test:e2e
 ```
 
 ## Testing status

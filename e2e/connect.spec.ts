@@ -56,7 +56,7 @@ test('wallet arriving late connects without reload', async ({ page }) => {
   await expect(chatSection(page).getByText(CONNECTED)).toBeVisible();
 });
 
-test('disconnect brings the connect card back and forgets the chat', async ({ page }) => {
+test('disconnect brings the connect card back and forgets the saved chat', async ({ page }) => {
   await installFakeWallet(page);
   await page.goto('/');
   const chat = chatSection(page);

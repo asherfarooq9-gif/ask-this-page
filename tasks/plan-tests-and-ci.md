@@ -92,7 +92,7 @@ npm pkg set scripts.typecheck="next typegen && tsc --noEmit" scripts.test:e2e="p
 | `declined: says it was not approved` | `reason: 'declined'`; alert is 'The request was not approved. Connect again when you are ready.' |
 | `locked: says to unlock` | `code: 'wallet_locked'`; alert is 'AI Wallet is locked. Unlock it, then connect again.' |
 | `wallet arriving late connects without reload` | `announceLate`; install steps visible; after `announceWallet`, 'Answered by your Fake AI.' visible |
-| `disconnect brings the connect card back and forgets the chat` | ask, see `ANSWER`, click Disconnect; 'AI Wallet found' visible; after a reload, `ol` holds no `ANSWER` |
+| `disconnect brings the connect card back and forgets the saved chat` | ask, see `ANSWER`, click Disconnect; 'AI Wallet found' visible; after a reload, `ol` holds no `ANSWER` |
 | `page does not scroll sideways` | `scrollWidth <= innerWidth` |
 
 - [x] **Step 4: Run, expect failure**
