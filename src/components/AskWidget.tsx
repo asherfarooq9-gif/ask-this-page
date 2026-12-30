@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { AiConnect } from '@tensorpass/aiconnect';
 import { AiConnectProvider } from '@tensorpass/aiconnect-react';
 import '@tensorpass/aiconnect-react/styles.css';
-import { AskChat } from './AskChat';
+import { ProductPage } from './ProductPage';
 
 function createClient() {
   return new AiConnect({
@@ -21,7 +21,7 @@ export function AskWidget() {
   const [client] = useState(createClient);
   return (
     <AiConnectProvider client={client} locale="en">
-      <AskChat />
+      <ProductPage />
     </AiConnectProvider>
   );
 }

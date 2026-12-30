@@ -1,16 +1,17 @@
 @import "tailwindcss";
 
-/* A cold bottle: deep petrol water, pale ice, and one warm color for hot drinks. */
+/* Cool studio paper, graphite ink, and the bottle's own teal for anything that acts. */
 @theme inline {
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-heading), var(--font-body), sans-serif;
-  --color-ink: #12262b;
-  --color-muted: #48646b;
-  --color-deep: #0b3c49;
-  --color-water: #0e6f79;
-  --color-ice: #e7f2f2;
-  --color-frost: #c5dede;
-  --color-ember: #ff9a6b;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --color-paper: #f3f5f5;
+  --color-ink: #15191a;
+  --color-muted: #566063;
+  --color-line: #dbe0e1;
+  --color-teal: #0e4a54;
+  --color-teal-hover: #093a42;
+  --color-tint: #dcebeb;
+  --radius-control: 10px;
+  --radius-panel: 20px;
 }
 
 :root {
@@ -18,6 +19,12 @@
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-water);
+  outline: 2px solid var(--color-teal);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0s !important;
+  }
 }

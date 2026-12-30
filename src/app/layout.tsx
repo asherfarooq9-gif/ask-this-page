@@ -1,21 +1,22 @@
-import type { Metadata } from 'next';
-import { Bricolage_Grotesque, Figtree } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Instrument_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import './globals.css';
 
 // Downloaded at build time and served from this site, so visitors never call Google.
-const heading = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-heading' });
-const body = Figtree({ subsets: ['latin'], variable: '--font-body' });
+const instrument = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument' });
 
 export const metadata: Metadata = {
   title: 'Ripple 750: ask about this page',
   description: 'A product page chat that runs on your own AI account through AI Connect.',
 };
 
+export const viewport: Viewport = { themeColor: '#f3f5f5' };
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${heading.variable} ${body.variable}`}>
-      <body className="bg-white font-sans text-ink antialiased">{children}</body>
+    <html lang="en" className={instrument.variable}>
+      <body className="bg-paper font-sans text-ink antialiased">{children}</body>
     </html>
   );
 }

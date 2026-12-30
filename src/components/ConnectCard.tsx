@@ -13,7 +13,7 @@ export function ConnectCard() {
 
   if (state.status === 'connecting' || state.status === 'signingIn') {
     return (
-      <div role="status" className="mt-2 leading-6">
+      <div role="status" className="mt-4 leading-6">
         <p>Waiting for you to approve in the other window.</p>
         {state.status === 'signingIn' && (
           <button type="button" className="min-h-11 underline" onClick={() => client.cancelSignIn()}>Cancel</button>
@@ -23,17 +23,17 @@ export function ConnectCard() {
   }
 
   return (
-    <div className="mt-2 leading-6">
+    <div className="mt-4 leading-6">
       {state.status === 'noWallet' && <InstallSteps signInFailed={Boolean(state.signInFailure)} />}
       {state.status === 'disconnected' && (
         <>
-          <p className="font-semibold text-deep">AI Wallet found</p>
+          <p className="font-semibold">AI Wallet found</p>
           <p>Approve this site once, and your AI answers here.</p>
         </>
       )}
       {state.status === 'error' && <p role="alert">{connectionErrorText(state)}</p>}
       {/* Opens the SDK's connect window, which handles desktop and phone routes. */}
-      <ConnectButton className="mt-3" />
+      <ConnectButton className="mt-4" />
     </div>
   );
 }
@@ -42,7 +42,7 @@ function InstallSteps({ signInFailed }: { signInFailed: boolean }) {
   const { client } = useAiConnect();
   return (
     <>
-      <p className="font-semibold text-deep">Connect your own AI to start</p>
+      <p className="font-semibold">Connect your own AI to start</p>
       <p>This chat runs on your AI account, not ours. No AI Wallet was found yet.</p>
       <ol className="mt-2 list-decimal pl-5 marker:text-muted">
         <li>

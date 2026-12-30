@@ -1,4 +1,5 @@
 const insulation = { type: 'Double wall vacuum', coldHours: 24, hotHours: 12 } as const;
+const size = { heightCm: 27, widthCm: 7.3 } as const;
 
 // One source of truth: the page shows these facts, and the model reads the same ones.
 export const product = {
@@ -6,12 +7,13 @@ export const product = {
   tagline: 'An insulated steel water bottle for long days.',
   price: '$28',
   insulation,
+  size,
   specs: [
     ['Capacity', '750 ml (25 oz)'],
     ['Material', '18/8 stainless steel, BPA-free lid'],
     ['Insulation', `${insulation.type}: cold ${insulation.coldHours} h, hot ${insulation.hotHours} h`],
     ['Weight', '380 g empty'],
-    ['Size', '27 cm tall, 7.3 cm wide'],
+    ['Size', `${size.heightCm} cm tall, ${size.widthCm} cm wide`],
     ['Cleaning', 'Hand wash the bottle. The lid is top-rack dishwasher safe.'],
     ['Fizzy drinks', 'Not recommended: pressure can build up.'],
     ['Warranty', '2 years against manufacturing defects'],

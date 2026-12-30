@@ -21,7 +21,7 @@
 - Real extension: untested
 
 ## Tests and CI
-- 34 browser tests, fake wallet, two sizes
+- 40 browser tests, fake wallet, two sizes
 - GitHub workflow: lint, types, build, tests
 - Disconnect now clears chat and draft
 - Real extension: still untested

@@ -8,6 +8,8 @@ A water bottle product page with an AI chat. Answers run on **the visitor's own 
 
 - Shows a demo product, the Ripple 750.
 - Answers questions from the page's facts.
+- Marks the specs each answer mentions, so visitors can check it.
+- Opens the bottle drawing when an answer is about insulation.
 - Streams answers, with Stop, retry and New chat.
 - Clears the chat on Disconnect.
 - Explains how to connect, if nothing is connected.
