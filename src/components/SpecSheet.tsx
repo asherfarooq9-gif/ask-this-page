@@ -4,9 +4,9 @@ import { product } from '@/lib/product';
 
 export function SpecSheet({ mentioned }: { mentioned: SpecLabel[] }) {
   return (
-    <section aria-labelledby="specs" className="mt-4 lg:mt-0">
-      <h2 id="specs" className="font-display text-xl font-semibold tracking-tight">Specifications</h2>
-      <dl className="mt-3 text-[15px] leading-snug">
+    <section aria-labelledby="specs" className="mx-auto max-w-4xl px-5 py-14">
+      <h2 id="specs" className="font-display text-3xl font-semibold tracking-tight">Specifications</h2>
+      <dl className="mt-6 grid text-lg leading-snug wide:grid-cols-2 wide:gap-x-12">
         {product.specs.map(([label, value]) => (
           <div
             key={label}

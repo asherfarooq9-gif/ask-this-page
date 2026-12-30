@@ -3,6 +3,9 @@ import { ANSWER, announceWallet, chatSection, installFakeWallet } from './fakeWa
 import type { WalletError } from './fakeWallet';
 import type { Page } from '@playwright/test';
 
+// The 3D bottle has its own tests, and drawing it without a graphics chip is slow.
+test.use({ launchOptions: { args: ['--disable-3d-apis'] } });
+
 const CONNECTED = 'Answered by your Fake AI.';
 
 async function connectFromSdkWindow(page: Page) {

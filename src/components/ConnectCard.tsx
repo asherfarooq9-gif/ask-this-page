@@ -23,7 +23,7 @@ export function ConnectCard() {
   }
 
   return (
-    <div className="mt-4 leading-6">
+    <div className="mt-4 wide:text-lg">
       {state.status === 'noWallet' && <InstallSteps signInFailed={Boolean(state.signInFailure)} />}
       {state.status === 'disconnected' && (
         <>

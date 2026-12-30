@@ -9,7 +9,8 @@ A water bottle product page with an AI chat. Answers run on **the visitor's own 
 - Shows a demo product, the Ripple 750.
 - Answers questions from the page's facts.
 - Marks the specs each answer mentions, so visitors can check it.
-- Opens the bottle drawing when an answer is about insulation.
+- Shows a 3D bottle you turn with a finger, mouse or arrow keys.
+- Opens the bottle when an answer is about insulation.
 - Streams answers, with Stop, retry and New chat.
 - Clears the chat on Disconnect.
 - Explains how to connect, if nothing is connected.
@@ -39,6 +40,8 @@ Packages: `@tensorpass/aiconnect` and `@tensorpass/aiconnect-react`, version 0.1
 **Why no `AiConnect.fetch`:** it suits apps already using an AI SDK. This app had none.
 
 **Why no MCP server:** nine facts fit in the system prompt. A large catalog would need MCP tools.
+
+**Why three.js:** a bottle that turns needs real 3D. It loads after the page and draws only while moving. A still picture stands in until then, or without WebGL.
 
 The prompt is sent from the browser, so it holds public facts only.
 

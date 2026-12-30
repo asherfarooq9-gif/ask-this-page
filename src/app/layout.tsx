@@ -12,12 +12,12 @@ export const metadata: Metadata = {
   description: 'A product page chat that runs on your own AI account through AI Connect.',
 };
 
-export const viewport: Viewport = { themeColor: '#f3f5f5' };
+export const viewport: Viewport = { themeColor: '#f3f8fd' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
-      <body className="bg-paper font-sans text-ink antialiased">{children}</body>
+      <body className="bg-ice font-sans text-ink antialiased">{children}</body>
     </html>
   );
 }

@@ -1,27 +1,40 @@
 @import "tailwindcss";
 
-/* Cool studio paper, graphite ink, and the bottle's own teal for anything that acts. */
+/* Room for the text beside the bottle. Anything narrower or taller stacks them. */
+@custom-variant wide (@media (min-width: 64rem) and (min-aspect-ratio: 5/4));
+
+/* Ice, ink, and the bottle's navy for anything that acts. */
 @theme inline {
   /* Funnel: soft square curves, like the bottle's shoulders. */
   --font-display: var(--font-funnel-display), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
-  --color-paper: #f3f5f5;
-  --color-ink: #15191a;
-  --color-muted: #566063;
-  --color-line: #dbe0e1;
-  --color-teal: #0e4a54;
-  --color-teal-hover: #093a42;
-  --color-tint: #dcebeb;
-  --radius-control: 10px;
-  --radius-panel: 20px;
+  --color-ice: #f3f8fd;
+  --color-ink: #11151a;
+  --color-muted: #47525e;
+  --color-line: #cddbe8;
+  --color-navy: #12306b;
+  --color-tint: #d9e8f8;
 }
 
 :root {
   color-scheme: light;
+  /* Height of the bottle's stage: the screen beside the text, or a band above it. */
+  --stage: min(118vw, max(60svh, min(91vw, 100svh)));
+}
+
+@variant wide {
+  :root {
+    --stage: max(100dvh, 40rem);
+  }
+}
+
+/* The picture melts into the page where it ends. */
+.scene-fade {
+  mask: linear-gradient(#000 85%, transparent) intersect, linear-gradient(to right, transparent, #000 25%);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-teal);
+  outline: 2px solid var(--color-navy);
   outline-offset: 2px;
 }
 

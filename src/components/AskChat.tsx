@@ -2,8 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent, UIEvent } from 'react';
-import { useAiConnect } from '@tensorpass/aiconnect-react';
 import type { ConnectionState } from '@tensorpass/aiconnect';
+import { useAiConnect } from '@tensorpass/aiconnect-react';
 import type { useAiChat } from '@tensorpass/aiconnect-react';
 import { mentionedSpecs, specId } from '@/lib/evidence';
 import type { SpecLabel } from '@/lib/evidence';
@@ -72,15 +72,19 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
     return client.subscribe(follow);
   }, [client]);
 
+  const start = (question: string) => {
+    // The visitor's own question is always shown, wherever they were reading.
+    followRef.current = true;
+    onAsk();
+    void send(question);
+    // The clicked button is about to disappear, so keep keyboard users in the form.
+    inputRef.current?.focus();
+  };
+
   const ask = (question: string) => {
     if (!question.trim() || busy || !answering) return;
     setDraft('');
-    // The visitor's own new question is always shown.
-    followRef.current = true;
-    onAsk();
-    void send(question.trim());
-    // The clicked button is about to disappear, so keep keyboard users in the form.
-    inputRef.current?.focus();
+    start(question.trim());
   };
 
   const submit = (event: FormEvent) => {
@@ -90,8 +94,7 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
 
   const retry = (question: string) => {
     dropFailedTurn();
-    void send(question);
-    inputRef.current?.focus();
+    start(question);
   };
 
   const stopAnswer = () => {
@@ -113,13 +116,9 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
 
   return (
     <section
-      aria-labelledby="chat-title"
-      className={`flex flex-col rounded-panel bg-white p-5 shadow-[0_1px_2px_rgb(21_25_26/0.06),0_12px_32px_-12px_rgb(21_25_26/0.14)] sm:p-6 lg:sticky lg:top-8 ${
-        // Room for a conversation, once there is one.
-        turns.length > 0 ? 'lg:h-[min(46rem,calc(100dvh-4rem))]' : ''
-      }`}
+      aria-label="Chat with your AI"
+      className="mt-4 flex min-h-0 flex-col wide:flex-1"
     >
-      <h2 id="chat-title" className="font-display text-xl font-semibold tracking-tight">Chat with your AI</h2>
       {state.status === 'connected' && (
         <p className="text-sm text-muted">
           Answered by your {state.providerName}.{' '}
@@ -138,20 +137,20 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
         role="group"
         aria-label="Conversation"
         tabIndex={turns.length > 0 ? 0 : undefined}
-        className={turns.length > 0 ? '-mx-2 min-h-0 px-2 lg:flex-1 lg:overflow-y-auto' : ''}
+        className={turns.length > 0 ? 'min-h-0 wide:overflow-y-auto' : ''}
       >
-        <ol className={turns.length > 0 ? 'space-y-6 py-3' : ''}>
+        <ol className={turns.length > 0 ? 'space-y-6 py-3 text-lg' : ''}>
           {turns.map((turn, index) => {
             const last = index === turns.length - 1;
             const finished = !(busy && last);
             return (
               <li key={index}>
-                <p className="ml-auto w-fit max-w-[85%] wrap-anywhere rounded-xl rounded-br-sm bg-teal px-3.5 py-2 text-white">
+                <p className="wrap-anywhere text-xl font-semibold">
                   <span className="sr-only">You asked: </span>
                   {turn.question}
                 </p>
                 {(turn.answer || !finished) && (
-                  <p className="mt-3 whitespace-pre-wrap wrap-anywhere leading-relaxed">{turn.answer || 'Thinking…'}</p>
+                  <p className="mt-2 whitespace-pre-wrap wrap-anywhere leading-relaxed">{turn.answer || 'Thinking…'}</p>
                 )}
                 {turn.stopped && <p className="mt-1 text-sm text-muted">Stopped.</p>}
                 {finished && <Evidence labels={mentionedSpecs(turn.answer)} />}
@@ -162,7 +161,7 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
       </div>
 
       {(error || canRetry) && (
-        <div className="mb-3 rounded-control bg-[#fbeceb] px-4 py-2 text-sm text-[#8c1d18]">
+        <div className="mb-3 rounded-xl bg-[#fbeceb] px-4 py-2 text-sm text-[#8c1d18]">
           {error && <p role="alert" className="py-1">{error}</p>}
           {canRetry && lastTurn && (
             <button type="button" className={TEXT_BUTTON} onClick={() => retry(lastTurn.question)}>Try again</button>
@@ -171,14 +170,14 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
       )}
 
       {answering || busy ? (
-        <div className="lg:mt-auto">
+        <div>
           {turns.length === 0 && (
             <ul className="divide-y divide-line">
               {suggestions.map((question) => (
                 <li key={question}>
                   <button
                     type="button"
-                    className="min-h-12 w-full text-left font-medium text-teal transition-colors duration-150 hover:text-ink"
+                    className="min-h-12 w-full text-left font-medium underline-offset-4 hover:underline"
                     onClick={() => ask(question)}
                   >
                     {question}
@@ -187,7 +186,7 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
               ))}
             </ul>
           )}
-          <form onSubmit={submit} className="mt-3 flex gap-2">
+          <form onSubmit={submit} className="mt-3 flex rounded-full border border-[#7f8fa0] bg-white p-1 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-navy">
             <input
               ref={inputRef}
               aria-label="Your question"
@@ -196,13 +195,13 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               // 16px text stops iOS zooming on focus.
-              className="h-12 min-w-0 flex-1 rounded-control border border-[#8b9598] bg-white px-4 text-base placeholder:text-muted"
+              className="h-12 min-w-0 flex-1 rounded-full px-5 text-lg outline-none! placeholder:text-muted"
             />
             {/* Keys keep two separate buttons. Reusing one lets a Stop click submit the draft. */}
             {busy ? (
-              <button key="stop" type="button" onClick={stopAnswer} className={`${BUTTON} border border-[#8b9598] hover:bg-paper`}>Stop</button>
+              <button key="stop" type="button" onClick={stopAnswer} className={`${BUTTON} bg-line`}>Stop</button>
             ) : (
-              <button key="ask" type="submit" disabled={!draft.trim()} className={`${BUTTON} bg-teal text-white hover:bg-teal-hover disabled:bg-line disabled:text-muted`}>
+              <button key="ask" type="submit" disabled={!draft.trim()} className={`${BUTTON} bg-ink text-white disabled:bg-line disabled:text-muted`}>
                 Ask
               </button>
             )}
@@ -214,12 +213,12 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
       ) : (
         <ConnectCard />
       )}
-      <p className="mt-2 text-xs text-muted">AI can make mistakes. Check answers against the specifications.</p>
+      <p className="mt-2 text-sm">AI can make mistakes. Check answers against the specifications.</p>
     </section>
   );
 }
 
-const BUTTON = 'h-12 rounded-control px-5 font-medium transition duration-100 active:scale-[0.98]';
+const BUTTON = 'h-12 rounded-full px-6 font-medium transition duration-100 active:scale-[0.98]';
 const TEXT_BUTTON = 'min-h-11 font-medium underline decoration-1 underline-offset-4 hover:decoration-2';
 
 // Takes the visitor from an answer to the facts it mentions.
@@ -236,7 +235,7 @@ function Evidence({ labels }: { labels: SpecLabel[] }) {
     <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
       Check it:
       {labels.map((label) => (
-        <button key={label} type="button" className={`${TEXT_BUTTON} text-teal`} onClick={() => show(label)}>{label}</button>
+        <button key={label} type="button" className={`${TEXT_BUTTON} text-navy`} onClick={() => show(label)}>{label}</button>
       ))}
     </p>
   );

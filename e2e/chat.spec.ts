@@ -2,9 +2,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import {
-  ANSWER, changeLink, chatCount, chatSection, installFakeWallet, releaseAnswer, sentSystemPrompt, streamPiece,
+  ANSWER, changeLink, chatCount, chatSection, failNextChat, installFakeWallet, releaseAnswer, sentSystemPrompt, streamPiece,
 } from './fakeWallet';
 import type { FakeWalletOptions } from './fakeWallet';
+
+// The 3D bottle has its own tests, and drawing it without a graphics chip is slow.
+test.use({ launchOptions: { args: ['--disable-3d-apis'] } });
 
 const SUGGESTION = 'Will ice last all day?';
 
@@ -98,7 +101,7 @@ test('New chat clears the unsent draft', async ({ page }) => {
 });
 
 test('disconnecting inside the wallet clears the draft', async ({ page }) => {
-  const { chat, input } = await openChat(page);
+  const { input } = await openChat(page);
   await input.fill('private draft');
   await changeLink(page, { connected: false });
   await expect(input).toHaveCount(0);
@@ -154,6 +157,25 @@ test('streaming follows the reader only at the bottom', async ({ page }) => {
   await expect.poll(fromBottom).toBeLessThan(2);
 });
 
+test('Try again shows the new answer to a reader who scrolled up', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1024, 'the conversation scrolls on wide screens only');
+  const { chat, input, answers } = await openChat(page, { holdAnswer: true });
+  const list = chat.getByRole('group', { name: 'Conversation' });
+  await chat.getByRole('button', { name: SUGGESTION }).click();
+  await expect(answers.getByText('Partial')).toBeVisible();
+  await streamPiece(page, 'line\n'.repeat(60));
+  await chat.getByRole('button', { name: 'Stop' }).click();
+  await failNextChat(page, { status: 429, code: 'account_limit' });
+  await input.fill('Another question');
+  await input.press('Enter');
+  await expect(chat.getByRole('button', { name: 'Try again' })).toBeVisible();
+  await list.hover();
+  await page.mouse.wheel(0, -400);
+  await page.waitForTimeout(300);
+  await chat.getByRole('button', { name: 'Try again' }).click();
+  await expect(answers.getByText('Another question')).toBeInViewport();
+});
+
 for (const [name, kept] of [
   ['last free answer used', { left: 0 }],
   ['free answers ended', { left: 0, ended: 'free_used', until: Date.now() + 3_600_000 }],
@@ -179,6 +201,8 @@ for (const [name, kept] of [
 }
 
 test('no accessibility violations', async ({ page }) => {
+  // Colours are checked at rest, not halfway through a fade.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const violations = async () => {
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])

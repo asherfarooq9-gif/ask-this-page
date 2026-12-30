@@ -21,7 +21,15 @@
 - Real extension: untested
 
 ## Tests and CI
-- 40 browser tests, fake wallet, two sizes
+- Browser tests, fake wallet, two sizes
 - GitHub workflow: lint, types, build, tests
 - Disconnect now clears chat and draft
 - Real extension: still untested
+
+## 3D ice scene
+- [x] Clean background from mockup
+- [x] 3D bottle: drag, keys, Outside, Inside
+- [x] Still picture without WebGL
+- [x] Try again scrolls to its answer
+- [ ] Smoothness on a real phone
+- [ ] Real AI Wallet

@@ -38,6 +38,8 @@ type ChatEvent =
 interface FakeWalletControls {
   chats: ChatParams[];
   release: () => void;
+  /** The next chat rejects with this, once. */
+  failNext?: WalletError;
   /** Streams one more piece into the held answer. */
   stream: (delta: string) => void;
   /** Tells the page about a change made inside the wallet. */
@@ -64,6 +66,7 @@ export async function installFakeWallet(page: Page, options: FakeWalletOptions =
     const controls: FakeWalletControls = {
       chats: [],
       release: () => {},
+      failNext: options.firstChatError,
       stream: () => {},
       changeLink: (changed) => listeners.forEach((listener) => listener(changed)),
       wallet: null,
@@ -71,8 +74,10 @@ export async function installFakeWallet(page: Page, options: FakeWalletOptions =
 
     const chat = async (params: ChatParams, onEvent: (event: ChatEvent) => void, signal?: AbortSignal) => {
       controls.chats.push(params);
-      if (options.firstChatError && controls.chats.length === 1) {
-        throw fail(options.firstChatError);
+      if (controls.failNext) {
+        const error = fail(controls.failNext);
+        controls.failNext = undefined;
+        throw error;
       }
       onEvent({ kind: 'start', providerName: 'Fake AI', model: 'fake' });
       let content = answer;
@@ -138,6 +143,10 @@ export function releaseAnswer(page: Page): Promise<void> {
 
 export function streamPiece(page: Page, delta: string): Promise<void> {
   return page.evaluate((text) => window.fakeWallet.stream(text), delta);
+}
+
+export function failNextChat(page: Page, error: WalletError): Promise<void> {
+  return page.evaluate((next) => { window.fakeWallet.failNext = next; }, error);
 }
 
 export function changeLink(page: Page, link: WalletLink): Promise<void> {

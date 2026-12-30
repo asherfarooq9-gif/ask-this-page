@@ -39,18 +39,10 @@ test('a missing fact hides only its own claim', () => {
 test('an answer links to its spec and opens the bottle', async ({ page }) => {
   await installFakeWallet(page);
   await page.goto('/');
-  await expect(page.getByRole('img', { name: 'Ripple 750 water bottle, outside' })).toBeVisible();
+  await expect(page.getByRole('slider', { name: 'outside' })).toBeVisible();
   await chatSection(page).getByRole('button', { name: 'Will ice last all day?' }).click();
-  await expect(page.getByRole('img', { name: 'Ripple 750 water bottle, inside' })).toBeVisible();
+  await expect(page.getByRole('slider', { name: 'inside' })).toBeVisible();
   await chatSection(page).getByRole('button', { name: 'Insulation' }).click();
   await expect(page.locator('#spec-insulation')).toBeFocused();
   await expect(page.locator('#spec-insulation')).toBeInViewport();
-});
-
-test('visitor can look inside the bottle without a wallet', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Inside' }).click();
-  await expect(page.getByRole('img', { name: 'Ripple 750 water bottle, inside' })).toBeVisible();
-  await page.getByRole('button', { name: 'Outside' }).click();
-  await expect(page.getByRole('img', { name: 'Ripple 750 water bottle, outside' })).toBeVisible();
 });
