@@ -65,13 +65,13 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
 
   return (
     <section
-      aria-label="Ask about this page"
+      aria-labelledby="chat-title"
       className={`flex flex-col rounded-panel bg-white p-5 shadow-[0_1px_2px_rgb(21_25_26/0.06),0_12px_32px_-12px_rgb(21_25_26/0.14)] sm:p-6 lg:sticky lg:top-8 ${
         // Room for a conversation, once there is one.
         turns.length > 0 ? 'lg:h-[min(46rem,calc(100dvh-4rem))]' : ''
       }`}
     >
-      <h2 className="text-xl font-semibold tracking-tight">Ask about this page</h2>
+      <h2 id="chat-title" className="font-display text-xl font-semibold tracking-tight">Chat with your AI</h2>
       {state.status === 'connected' && (
         <p className="text-sm text-muted">
           Answered by your {state.providerName}.{' '}

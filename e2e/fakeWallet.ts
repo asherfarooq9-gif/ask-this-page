@@ -122,5 +122,5 @@ export function announceWallet(page: Page): Promise<void> {
 }
 
 export function chatSection(page: Page): Locator {
-  return page.getByRole('region', { name: 'Ask about this page' });
+  return page.getByRole('region', { name: 'Chat with your AI' });
 }

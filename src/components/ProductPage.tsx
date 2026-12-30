@@ -23,10 +23,14 @@ export function ProductPage() {
 
   return (
     <main className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-6 px-4 py-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:py-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_26rem] xl:grid-rows-[auto_1fr] 2xl:min-h-dvh 2xl:content-center 2xl:grid-rows-[auto_auto]">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 xl:col-span-2">
-        <h1 className="text-[2.75rem] leading-none font-semibold tracking-[-0.04em] sm:text-6xl">{product.name}</h1>
-        <p className="text-2xl font-medium tracking-tight tabular-nums">{product.price}</p>
-        <p className="w-full text-base text-balance text-muted sm:mt-2 sm:text-lg">{product.tagline}</p>
+      <header className="xl:col-span-2">
+        <h1 className="font-display text-[2.625rem] leading-[1.04] font-semibold tracking-[-0.035em] text-balance sm:text-6xl">
+          Questions? Ask the page.
+        </h1>
+        <p className="mt-3 text-base text-pretty text-muted sm:text-lg">
+          <strong className="font-semibold text-ink">{product.name}, {product.price}.</strong>{' '}
+          Your own AI answers from the facts below.
+        </p>
       </header>
 
       <BottleStage view={view} onChange={setChosenView} />

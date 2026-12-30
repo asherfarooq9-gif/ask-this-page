@@ -2,7 +2,9 @@
 
 /* Cool studio paper, graphite ink, and the bottle's own teal for anything that acts. */
 @theme inline {
-  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  /* Funnel: soft square curves, like the bottle's shoulders. */
+  --font-display: var(--font-funnel-display), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
   --color-paper: #f3f5f5;
   --color-ink: #15191a;
   --color-muted: #566063;
