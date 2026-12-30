@@ -1,5 +1,7 @@
 # Ask about this page
 
+[![CI](https://github.com/asherfarooq9-gif/ask-this-page/actions/workflows/ci.yml/badge.svg)](https://github.com/asherfarooq9-gif/ask-this-page/actions/workflows/ci.yml)
+
 A water bottle product page with an AI chat. Answers run on **the visitor's own AI account** through [AI Connect](https://github.com/tensorpass/aiconnect). The site holds no AI key and pays for no answer.
 
 ## What it does
@@ -55,10 +57,17 @@ npx @tensorpass/aiconnect site-key your-domain.example
 cp .env.example .env.local   # then paste the key
 ```
 
+Run the browser tests:
+
+```bash
+npx playwright install chromium   # first time only
+npm run build && npm run test:e2e
+```
+
 ## Testing status
 
-- Type check, lint and build pass.
-- Browser-tested with a **fake** `window.aiwallet`.
+- GitHub runs lint, types, build and browser tests on every push to `main` and every pull request.
+- Browser tests use a **fake** `window.aiwallet`, on desktop and phone sizes.
 - Not yet tested with the real extension.
 
 ## What I learned

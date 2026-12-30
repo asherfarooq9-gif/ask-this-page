@@ -13,7 +13,8 @@
 ## Global Constraints
 
 - Pin `@playwright/test` to exactly `1.63.0`. It matches the browser preinstalled in the cloud session.
-- Both packages are dev dependencies. Visitors download nothing new.
+- Pin `playwright-core` to `1.63.0` too, or axe installs a second, clashing copy.
+- These packages are dev dependencies. Visitors download nothing new.
 - No secrets, no site key, no real AI account in tests or CI.
 - Tests wait on conditions, never fixed sleeps.
 - Never reuse a running server. A stale one hid old code once already.
@@ -27,7 +28,7 @@
 2. Page reloaded after an answer: conversation returns. (Task 2)
 3. Question of only spaces: Ask stays disabled, nothing sent. (Task 2)
 4. Wallet announces itself after page load: chat connects without reload. (Task 1)
-5. Visitor disconnects mid-visit: connect card returns, old answers go. (Task 1)
+5. Visitor disconnects mid-visit: connect card returns, saved chat is forgotten. (Task 1)
 
 ## File Structure
 
@@ -69,7 +70,7 @@ export function announceWallet(page: Page): Promise<void>; // dispatches 'aiwall
 export function chatSection(page: Page): Locator; // section 'Ask about this page'
 ```
 
-- [ ] **Step 1: Install and add scripts**
+- [x] **Step 1: Install and add scripts**
 
 ```bash
 npm install -D -E @playwright/test@1.63.0 @axe-core/playwright@4.14.1
@@ -78,11 +79,11 @@ npm pkg set scripts.typecheck="next typegen && tsc --noEmit" scripts.test:e2e="p
 
 `next typegen` matters: `next-env.d.ts` is gitignored, so clean checkouts lack it. Add `/test-results` and `/playwright-report` to `.gitignore`.
 
-- [ ] **Step 2: Write `playwright.config.ts`**
+- [x] **Step 2: Write `playwright.config.ts`**
 
 `testDir: './e2e'`, `baseURL: 'http://localhost:3123'`, `trace: 'off'`, `forbidOnly: !!process.env.CI`, `retries: 0`. Two Chromium projects: `desktop` 1200x900, `mobile` 375x800. `webServer`: command `npm start -- -p 3123`, url the base URL, `reuseExistingServer: false`. Tests need `npm run build` first.
 
-- [ ] **Step 3: Write `e2e/connect.spec.ts`**
+- [x] **Step 3: Write `e2e/connect.spec.ts`**
 
 | Test name | Asserts inside `chatSection` |
 |---|---|
@@ -91,24 +92,24 @@ npm pkg set scripts.typecheck="next typegen && tsc --noEmit" scripts.test:e2e="p
 | `declined: says it was not approved` | `reason: 'declined'`; alert is 'The request was not approved. Connect again when you are ready.' |
 | `locked: says to unlock` | `code: 'wallet_locked'`; alert is 'AI Wallet is locked. Unlock it, then connect again.' |
 | `wallet arriving late connects without reload` | `announceLate`; install steps visible; after `announceWallet`, 'Answered by your Fake AI.' visible |
-| `disconnect brings the connect card back` | ask, see `ANSWER`, click Disconnect; 'AI Wallet found' visible; `ol` holds no `ANSWER` |
+| `disconnect brings the connect card back and forgets the chat` | ask, see `ANSWER`, click Disconnect; 'AI Wallet found' visible; after a reload, `ol` holds no `ANSWER` |
 | `page does not scroll sideways` | `scrollWidth <= innerWidth` |
 
-- [ ] **Step 4: Run, expect failure**
+- [x] **Step 4: Run, expect failure**
 
 Run: `npm run build && npm run test:e2e -- connect`
 Expected: FAIL, cannot find module `./fakeWallet`.
 
-- [ ] **Step 5: Implement `e2e/fakeWallet.ts`** with the interface above
+- [x] **Step 5: Implement `e2e/fakeWallet.ts`** with the interface above
 
 Use `page.addInitScript(fn, options)`. `request` handles `status`, `connect`, `disconnect`, `chat`. Chat calls `onEvent({ kind: 'start', providerName: 'Fake AI', model: 'fake' })`, then text events, and resolves `{ message: { role: 'assistant', content }, finishReason: 'stop', model: 'fake' }`. A held chat rejects with `signal.reason` on abort.
 
-- [ ] **Step 6: Run, expect pass**
+- [x] **Step 6: Run, expect pass**
 
 Run: `npm run test:e2e -- connect`
 Expected: 14 passed (7 tests, 2 sizes).
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add package.json package-lock.json .gitignore playwright.config.ts e2e
@@ -128,7 +129,7 @@ git commit -m "Test connection states with a fake wallet"
 
 Find answers with `chatSection(page).locator('ol')`. The hidden status line repeats them.
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 | Test name | Asserts |
 |---|---|
@@ -141,17 +142,17 @@ Find answers with `chatSection(page).locator('ol')`. The hidden status line repe
 | `New chat clears the conversation` | ask; click 'New chat'; `ANSWER` gone; suggestions visible |
 | `no accessibility violations` | axe tags `wcag2a, wcag2aa, wcag21aa, wcag22aa`: `[]` before connecting, and after an answer |
 
-- [ ] **Step 2: Run, expect pass**
+- [x] **Step 2: Run, expect pass**
 
 Run: `npm run test:e2e`
 Expected: 30 passed.
 
-- [ ] **Step 3: Prove the Stop test catches the old bug**
+- [x] **Step 3: Prove the Stop test catches the old bug**
 
 In `AskChat.tsx`, temporarily delete `key="stop"` and `key="ask"`. Run `npm run build && npm run test:e2e -- chat -g "Stop keeps"`.
 Expected: FAIL, 2 chats instead of 1. Then `git checkout src/components/AskChat.tsx`, rebuild, rerun: PASS.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add e2e/chat.spec.ts
@@ -170,7 +171,7 @@ git commit -m "Test asking, stopping, retrying and accessibility"
 - Consumes: scripts `lint`, `typecheck`, `build`, `test:e2e`.
 - Produces: check named `CI / checks`.
 
-- [ ] **Step 1: Write the workflow**
+- [x] **Step 1: Write the workflow**
 
 ```yaml
 name: CI
@@ -198,16 +199,16 @@ jobs:
       - run: npm run test:e2e
 ```
 
-- [ ] **Step 2: Rehearse on a clean clone**
+- [x] **Step 2: Rehearse on a clean clone**
 
 Clone the local repo into a new scratch folder. There, run `npm ci`, `lint`, `typecheck`, `build`, `test:e2e`.
 Expected: every command exits 0; 30 passed. This catches files that exist only in the working folder.
 
-- [ ] **Step 3: Update `README.md`**
+- [x] **Step 3: Update `README.md`**
 
 Add the CI badge under the title. Under 'Run it', add `npm run build && npm run test:e2e`, and `npx playwright install chromium` for first use. In 'Testing status', keep the line saying the real extension is untested, until the user confirms it.
 
-- [ ] **Step 4: Commit and push**
+- [x] **Step 4: Commit and push**
 
 ```bash
 git add .github README.md
