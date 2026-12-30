@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { FormEvent, UIEvent } from 'react';
 import { useAiConnect } from '@tensorpass/aiconnect-react';
+import type { ConnectionState } from '@tensorpass/aiconnect';
 import type { useAiChat } from '@tensorpass/aiconnect-react';
 import { mentionedSpecs, specId } from '@/lib/evidence';
 import type { SpecLabel } from '@/lib/evidence';
@@ -10,6 +11,22 @@ import { suggestions } from '@/lib/product';
 import { ConnectCard } from './ConnectCard';
 
 export const MAX_QUESTION = 500;
+
+// How close to the end, in pixels, still counts as reading the newest words.
+const NEAR_BOTTOM = 48;
+
+type Connected = Extract<ConnectionState, { status: 'connected' }>;
+
+// Whether the account that was connected left or was replaced. A check, a sign-in or an error in between tells
+// nothing yet, so the draft waits for the state that follows.
+function accountLeft(before: Connected, next: ConnectionState): boolean {
+  if (next.status === 'connected') {
+    return next.providerName !== before.providerName
+      || next.account !== before.account
+      || next.signInId !== before.signInId;
+  }
+  return next.status === 'disconnected' || next.status === 'noWallet';
+}
 
 interface AskChatProps {
   chat: ReturnType<typeof useAiChat>;
@@ -26,13 +43,40 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
   const canRetry = Boolean(lastTurn?.failed) && !busy && answering;
 
   // On wide screens the conversation scrolls inside its panel, so follow the newest words.
+  // Scrolling up to read stops that, and coming back to the end starts it again.
+  const followRef = useRef(true);
+  const lastTopRef = useRef(0);
   useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+    if (followRef.current) listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [turns]);
+
+  const trackReading = (event: UIEvent<HTMLDivElement>) => {
+    const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+    if (scrollHeight - scrollTop - clientHeight <= NEAR_BOTTOM) followRef.current = true;
+    // Only a move up is the visitor's: new words also grow the distance to the end.
+    else if (scrollTop < lastTopRef.current) followRef.current = false;
+    lastTopRef.current = scrollTop;
+  };
+
+  // The SDK clears the conversation when a web sign-in ends. The draft is ours to clear, for the wallet too.
+  const connectedRef = useRef<Connected | null>(null);
+  useLayoutEffect(() => {
+    const follow = (next: ConnectionState) => {
+      if (connectedRef.current && accountLeft(connectedRef.current, next)) {
+        connectedRef.current = null;
+        setDraft('');
+      }
+      if (next.status === 'connected') connectedRef.current = next;
+    };
+    follow(client.state);
+    return client.subscribe(follow);
+  }, [client]);
 
   const ask = (question: string) => {
     if (!question.trim() || busy || !answering) return;
     setDraft('');
+    // The visitor's own new question is always shown.
+    followRef.current = true;
     onAsk();
     void send(question.trim());
     // The clicked button is about to disappear, so keep keyboard users in the form.
@@ -55,10 +99,14 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
     inputRef.current?.focus();
   };
 
-  // The next person at this screen must not see the chat.
-  const disconnect = () => {
+  const newChat = () => {
     reset();
     setDraft('');
+  };
+
+  // The next person at this screen must not see the chat.
+  const disconnect = () => {
+    newChat();
     // Also signs out of a web account, such as OpenRouter.
     void client.disconnect();
   };
@@ -78,7 +126,7 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
           <button type="button" className={TEXT_BUTTON} onClick={disconnect}>Disconnect</button>
         </p>
       )}
-      {free?.left ? <p className="text-sm text-muted">Free answers left: {free.left}</p> : null}
+      {free?.left != null && <p className="text-sm text-muted">Free answers left: {free.left}</p>}
 
       {/* Announces each answer once. A live list would read every streamed piece. */}
       <p role="status" className="sr-only">{busy ? 'Writing an answer' : lastTurn?.answer}</p>
@@ -86,6 +134,7 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
       {/* Focusable, so a keyboard can scroll it. */}
       <div
         ref={listRef}
+        onScroll={trackReading}
         role="group"
         aria-label="Conversation"
         tabIndex={turns.length > 0 ? 0 : undefined}
@@ -159,7 +208,7 @@ export function AskChat({ chat, onAsk }: AskChatProps) {
             )}
           </form>
           {turns.length > 0 && !busy && (
-            <button type="button" onClick={reset} className={`${TEXT_BUTTON} text-sm text-muted`}>New chat</button>
+            <button type="button" onClick={newChat} className={`${TEXT_BUTTON} text-sm text-muted`}>New chat</button>
           )}
         </div>
       ) : (

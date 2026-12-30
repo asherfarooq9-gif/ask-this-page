@@ -25,6 +25,12 @@ interface ChatParams {
   messages: { role: string; content: string }[];
 }
 
+interface WalletLink {
+  connected: boolean;
+  providerName?: string;
+  model?: string;
+}
+
 type ChatEvent =
   | { kind: 'start'; providerName: string; model: string }
   | { kind: 'text'; delta: string };
@@ -32,6 +38,10 @@ type ChatEvent =
 interface FakeWalletControls {
   chats: ChatParams[];
   release: () => void;
+  /** Streams one more piece into the held answer. */
+  stream: (delta: string) => void;
+  /** Tells the page about a change made inside the wallet. */
+  changeLink: (link: WalletLink) => void;
   wallet: unknown;
 }
 
@@ -50,7 +60,14 @@ export async function installFakeWallet(page: Page, options: FakeWalletOptions =
     const link = { connected: true, providerName: 'Fake AI', model: 'fake' };
     let approved = options.approved ?? true;
     const fail = (error: WalletError) => Object.assign(new Error('Fake wallet refusal'), error);
-    const controls: FakeWalletControls = { chats: [], release: () => {}, wallet: null };
+    const listeners = new Set<(link: WalletLink) => void>();
+    const controls: FakeWalletControls = {
+      chats: [],
+      release: () => {},
+      stream: () => {},
+      changeLink: (changed) => listeners.forEach((listener) => listener(changed)),
+      wallet: null,
+    };
 
     const chat = async (params: ChatParams, onEvent: (event: ChatEvent) => void, signal?: AbortSignal) => {
       controls.chats.push(params);
@@ -61,6 +78,7 @@ export async function installFakeWallet(page: Page, options: FakeWalletOptions =
       let content = answer;
       if (options.holdAnswer) {
         onEvent({ kind: 'text', delta: 'Partial ' });
+        controls.stream = (delta) => onEvent({ kind: 'text', delta });
         await new Promise<void>((resolve, reject) => {
           controls.release = resolve;
           signal?.addEventListener('abort', () => reject(signal.reason));
@@ -73,7 +91,10 @@ export async function installFakeWallet(page: Page, options: FakeWalletOptions =
 
     controls.wallet = {
       isAIWallet: true,
-      onLink: () => () => {},
+      onLink: (listener: (link: WalletLink) => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
       request: async (
         method: string, params: ChatParams, onEvent: (event: ChatEvent) => void, signal?: AbortSignal,
       ) => {
@@ -113,6 +134,14 @@ export function sentSystemPrompt(page: Page): Promise<string> {
 
 export function releaseAnswer(page: Page): Promise<void> {
   return page.evaluate(() => window.fakeWallet.release());
+}
+
+export function streamPiece(page: Page, delta: string): Promise<void> {
+  return page.evaluate((text) => window.fakeWallet.stream(text), delta);
+}
+
+export function changeLink(page: Page, link: WalletLink): Promise<void> {
+  return page.evaluate((changed) => window.fakeWallet.changeLink(changed), link);
 }
 
 export function announceWallet(page: Page): Promise<void> {
