@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import {
   ANSWER, chatCount, chatSection, installFakeWallet, releaseAnswer, sentSystemPrompt,
 } from './fakeWallet';
@@ -104,4 +104,20 @@ test('no accessibility violations', async ({ page }) => {
   await chat.getByRole('button', { name: SUGGESTION }).click();
   await expect(answers.getByText(ANSWER)).toBeVisible();
   expect(await violations()).toEqual([]);
+});
+
+test('every control is at least 44 pixels tall', async ({ page }) => {
+  const smallControls = (section: Locator) => section.locator('a, button, input').evaluateAll((controls) => controls
+    .filter((control) => control.getBoundingClientRect().height < 44)
+    .map((control) => control.textContent || control.getAttribute('aria-label')));
+
+  await page.goto('/');
+  await expect(chatSection(page).getByText('Connect your own AI to start')).toBeVisible();
+  expect(await smallControls(chatSection(page))).toEqual([]);
+
+  const { chat } = await openChat(page, { firstChatError: { status: 429, code: 'account_limit' } });
+  expect(await smallControls(chat)).toEqual([]);
+  await chat.getByRole('button', { name: SUGGESTION }).click();
+  await expect(chat.getByRole('button', { name: 'Try again' })).toBeVisible();
+  expect(await smallControls(chat)).toEqual([]);
 });

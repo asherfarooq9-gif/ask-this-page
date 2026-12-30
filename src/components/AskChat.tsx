@@ -52,15 +52,15 @@ export function AskChat() {
   };
 
   return (
-    <section aria-label="Ask about this page" className="rounded-3xl bg-ice p-5 sm:p-7">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+    <section aria-label="Ask about this page" className="rounded-2xl bg-ice p-5 sm:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
         <h2 className="font-display text-2xl font-bold text-deep">Ask about this page</h2>
         {state.status === 'connected' && (
           <p className="text-sm text-muted">
             Answered by your {state.providerName}.{' '}
             <button
               type="button"
-              className="underline"
+              className="min-h-11 underline"
               onClick={disconnect}
             >
               Disconnect
@@ -89,7 +89,7 @@ export function AskChat() {
               )}
               {turn.stopped && <p className="text-sm text-muted">Stopped.</p>}
               {turn.failed && last && !busy && answering && (
-                <button type="button" className="py-1 text-sm underline" onClick={() => retry(turn.question)}>
+                <button type="button" className="min-h-11 text-sm underline" onClick={() => retry(turn.question)}>
                   Try again
                 </button>
               )}
@@ -107,7 +107,7 @@ export function AskChat() {
               <button
                 key={question}
                 type="button"
-                className="rounded-full border border-water/40 bg-white px-4 py-2 text-sm text-deep transition-colors hover:border-water"
+                className="rounded-full border border-water/40 min-h-11 bg-white px-4 text-sm text-deep transition-colors hover:border-water"
                 onClick={() => ask(question)}
               >
                 {question}
@@ -135,7 +135,7 @@ export function AskChat() {
             )}
           </form>
           {turns.length > 0 && !busy && (
-            <button type="button" onClick={reset} className="mt-2 py-1 text-sm text-muted underline">New chat</button>
+            <button type="button" onClick={reset} className="mt-1 min-h-11 text-sm text-muted underline">New chat</button>
           )}
         </>
       ) : (

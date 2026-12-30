@@ -3,7 +3,7 @@ import { product } from '@/lib/product';
 // A cutaway: it shows the double wall that keeps the drink cold.
 export function BottleArt() {
   return (
-    <svg viewBox="0 0 120 300" role="img" aria-label={`${product.name} water bottle`} className="h-52 w-auto sm:h-72 lg:h-96">
+    <svg viewBox="0 0 120 300" role="img" aria-label={`${product.name} water bottle`} className="h-40 w-auto shrink-0 sm:h-56 lg:h-96">
       <rect x="40" y="4" width="40" height="36" rx="9" fill="#c5dede" />
       <path d="M50 12v20M60 12v20M70 12v20" stroke="#0b3c49" strokeWidth="2" opacity=".35" />
       <rect x="46" y="40" width="28" height="16" fill="#8fb4b8" />

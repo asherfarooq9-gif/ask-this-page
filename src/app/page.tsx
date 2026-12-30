@@ -7,27 +7,30 @@ export default function Home() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
       {/* The chat sits beside the bottle, so it is on screen without scrolling. */}
-      <div className="grid items-start gap-6 lg:grid-cols-[5fr_7fr] lg:gap-10">
+      <div className="grid items-start gap-6 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr] lg:gap-x-10">
         <header className="lg:col-start-2 lg:row-start-1 lg:pt-6">
           <h1 className="font-display text-5xl font-extrabold tracking-tight text-deep sm:text-7xl">{product.name}</h1>
           <p className="mt-3 max-w-md text-lg text-muted">{product.tagline}</p>
           <p className="mt-2 font-display text-2xl font-bold">{product.price}</p>
         </header>
-        <div className="flex flex-col items-center rounded-[2rem] bg-deep px-6 py-6 text-white lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:py-10">
+        {/* Side by side on a phone, to keep the chat close to the top. */}
+        <div className="flex items-center justify-center gap-10 rounded-2xl bg-deep p-6 text-frost lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex-col lg:gap-6 lg:py-10">
           <BottleArt />
-          <p className="mt-5 flex gap-10 text-center text-sm text-frost">
-            <span>
-              <strong className="block font-display text-4xl font-extrabold text-white">24 h</strong>
-              cold
-            </span>
-            <span>
-              <strong className="block font-display text-4xl font-extrabold text-ember">12 h</strong>
-              hot
-            </span>
-          </p>
-          <p className="mt-3 text-sm text-frost">Two steel walls with a vacuum between.</p>
+          <div className="lg:text-center">
+            <p className="flex gap-8 lg:justify-center lg:gap-10">
+              <span>
+                <strong className="block font-display text-4xl font-extrabold text-white">{product.insulation.coldHours} h</strong>
+                cold
+              </span>
+              <span>
+                <strong className="block font-display text-4xl font-extrabold text-ember">{product.insulation.hotHours} h</strong>
+                hot
+              </span>
+            </p>
+            <p className="mt-3 text-sm">{product.insulation.type}</p>
+          </div>
         </div>
-        <div className="lg:col-start-2">
+        <div className="min-w-0 lg:col-start-2">
           <AskWidget />
         </div>
       </div>

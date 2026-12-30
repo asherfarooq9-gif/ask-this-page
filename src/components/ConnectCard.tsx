@@ -8,26 +8,26 @@ export function ConnectCard() {
   const { client, state } = useAiConnect();
 
   if (state.status === 'checking') {
-    return <p role="status" className="mt-4 text-sm text-muted">Looking for your AI Wallet…</p>;
+    return <p role="status" className="mt-2 text-muted">Looking for your AI Wallet…</p>;
   }
 
   if (state.status === 'connecting' || state.status === 'signingIn') {
     return (
-      <div role="status" className="mt-4 rounded-2xl bg-white p-4 text-sm">
+      <div role="status" className="mt-2 leading-6">
         <p>Waiting for you to approve in the other window.</p>
         {state.status === 'signingIn' && (
-          <button type="button" className="mt-2 py-1 underline" onClick={() => client.cancelSignIn()}>Cancel</button>
+          <button type="button" className="min-h-11 underline" onClick={() => client.cancelSignIn()}>Cancel</button>
         )}
       </div>
     );
   }
 
   return (
-    <div className="mt-4 rounded-2xl bg-white p-4 text-sm leading-6 sm:p-5">
+    <div className="mt-2 leading-6">
       {state.status === 'noWallet' && <InstallSteps signInFailed={Boolean(state.signInFailure)} />}
       {state.status === 'disconnected' && (
         <>
-          <p className="font-semibold">AI Wallet found</p>
+          <p className="font-semibold text-deep">AI Wallet found</p>
           <p>Approve this site once, and your AI answers here.</p>
         </>
       )}
@@ -42,17 +42,17 @@ function InstallSteps({ signInFailed }: { signInFailed: boolean }) {
   const { client } = useAiConnect();
   return (
     <>
-      <p className="text-base font-semibold text-deep">Connect your own AI to start</p>
+      <p className="font-semibold text-deep">Connect your own AI to start</p>
       <p>This chat runs on your AI account, not ours. No AI Wallet was found yet.</p>
-      <ol className="mt-2 list-decimal pl-5">
+      <ol className="mt-2 list-decimal pl-5 marker:text-muted">
         <li>
-          <a className="underline" href={client.installUrl} target="_blank" rel="noreferrer">
+          <a className="inline-flex min-h-11 items-center underline" href={client.installUrl} target="_blank" rel="noreferrer">
             Install AI Wallet (opens a new tab)
           </a>
         </li>
         <li>Open it and connect an account, such as ChatGPT or Claude.</li>
         <li>
-          <button type="button" className="underline" onClick={() => client.reloadForWallet()}>Reload this page</button>
+          <button type="button" className="min-h-11 underline" onClick={() => client.reloadForWallet()}>Reload this page</button>
         </li>
       </ol>
       <p className="mt-2">No extension? The button below also offers OpenRouter sign-in.</p>
