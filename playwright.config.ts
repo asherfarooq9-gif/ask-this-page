@@ -8,6 +8,9 @@ export default defineConfig({
   testDir: './e2e',
   forbidOnly: !!process.env.CI,
   retries: 0,
+  // Machines without a graphics chip, such as GitHub's, need seconds to draw the first 3D frame.
+  timeout: 90_000,
+  expect: { timeout: 30_000 },
   use: { ...devices['Desktop Chrome'], baseURL, trace: 'off' },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1200, height: 900 } } },
